@@ -85,6 +85,19 @@ fun GpsTrackerScreen(
     var permissionDenied by remember { mutableStateOf(false) }
     var gpsEnabled by remember { mutableStateOf(isGpsEnabled(context)) }
 
+    var pendingStartAfterNotification by remember { mutableStateOf(false) }
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        if (pendingStartAfterNotification) {
+            // GPS tracking can still run if notifications are declined; Android
+            // keeps the foreground-service indicator available in system UI.
+            pendingStartAfterNotification = false
+            WalkTrackingService.start(context, selectedMode)
+        }
+    }
+
     val locationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
@@ -92,16 +105,21 @@ fun GpsTrackerScreen(
             (result[Manifest.permission.ACCESS_COARSE_LOCATION] == true)
         hasLocationPermission = granted
         permissionDenied = !granted
-        if (granted && isGpsEnabled(context)) {
-            WalkTrackingService.start(context, selectedMode)
-        } else {
-            gpsEnabled = isGpsEnabled(context)
+        gpsEnabled = isGpsEnabled(context)
+        if (granted && gpsEnabled) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                pendingStartAfterNotification = true
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                WalkTrackingService.start(context, selectedMode)
+            }
         }
     }
-
-    val notificationLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { _ -> }
 
     Column(modifier = Modifier.fillMaxSize()) {
         DayFlowTopBar(title = strings.gpsTrackerTitle, onBack = onBack)
@@ -255,10 +273,17 @@ fun GpsTrackerScreen(
                                             )
                                         )
                                     } else if (gpsEnabled) {
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                            ContextCompat.checkSelfPermission(
+                                                context,
+                                                Manifest.permission.POST_NOTIFICATIONS
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            pendingStartAfterNotification = true
                                             notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        } else {
+                                            WalkTrackingService.start(context, selectedMode)
                                         }
-                                        WalkTrackingService.start(context, selectedMode)
                                     }
                                 },
                                 shape = RoundedCornerShape(16.dp),
