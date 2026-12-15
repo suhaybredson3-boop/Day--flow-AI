@@ -32,6 +32,7 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
       - name: Print debug signing SHA-1
+        continue-on-error: true
         run: |
           echo "=== DAYFLOW DEBUG APK SIGNING SHA-1 ==="
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA-1:"
@@ -41,10 +42,13 @@ jobs:
           test -s app/build/outputs/apk/debug/app-debug.apk
           ls -lh app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Rename APK for download
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/DAYFLOW-AI.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: DAYFLOW-debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: DAYFLOW-AI-APK
+          path: app/build/outputs/apk/debug/DAYFLOW-AI.apk
           if-no-files-found: error
           retention-days: 14
