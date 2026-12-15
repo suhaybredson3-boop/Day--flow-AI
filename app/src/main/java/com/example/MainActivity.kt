@@ -133,11 +133,7 @@ private fun DayFlowAppRoot() {
         NotificationPermissionRequester()
     }
     if (user == null) {
-        val dark = when (ThemeMode.fromValue(savedThemeMode)) {
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        }
+        val dark = false
         val strings = stringsForLanguage(savedLanguage)
         val dir = if (savedLanguage == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
         CompositionLocalProvider(
@@ -193,11 +189,7 @@ private fun DayFlowAppRoot() {
             }
         }
 
-        val dark = when (ThemeMode.fromValue(activeTheme)) {
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-            ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        }
+        val dark = false
         val strings = stringsForLanguage(activeLang)
         val dir = if (activeLang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
 
