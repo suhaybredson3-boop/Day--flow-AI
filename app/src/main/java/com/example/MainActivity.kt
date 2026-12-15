@@ -129,6 +129,9 @@ private fun DayFlowAppRoot() {
     }
 
     val user = currentUser
+    if (user != null) {
+        NotificationPermissionRequester()
+    }
     if (user == null) {
         val dark = when (ThemeMode.fromValue(savedThemeMode)) {
             ThemeMode.LIGHT -> false
