@@ -121,7 +121,7 @@ fun onGoogleSignInClicked(
                     "Google Sign-In ma furmin. Cusboonaysii Google Play services kadib isku day."
                 else -> {
                     val detail = e.localizedMessage?.takeIf { it.isNotBlank() }
-                    "Google login wuu fashilmay\${detail?.let { ": $it" } ?: ". Hubi Firebase Google provider iyo SHA-1."}"
+                    "Google login wuu fashilmay: " + (detail ?: "Hubi Firebase Google provider iyo SHA-1.")
                 }
             }
             onAuthError(message)
@@ -139,7 +139,7 @@ fun signOutUser(
             try {
                 credentialManager.clearCredentialState(ClearCredentialStateRequest())
             } catch (e: Exception) {
-                Log.w(AUTH_TAG, "Failed to clear credential state: \${e.message}")
+                Log.w(AUTH_TAG, "Failed to clear credential state: " + e.message)
             } finally {
                 Firebase.auth.signOut()
                 onSignOutComplete()
