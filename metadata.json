@@ -1,0 +1,6 @@
+{
+  "name": "DAYFLOW AI",
+  "description": "Small Steps. Strong Habits. Better Life. AI personal life assistant with planner, habits, gym, health tracking, food scanner, GPS walking, and smart camera.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

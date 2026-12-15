@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and app preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "so", "ar"] },
+        "themeMode": { "type": "string", "enum": ["light", "dark", "system"] },
+        "dailyStepGoal": { "type": "integer" },
+        "dailyWaterGoalMl": { "type": "integer" },
+        "aiMemoryNotes": { "type": "array" },
+        "aiMemoryEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "language", "themeMode", "dailyStepGoal", "dailyWaterGoalMl", "aiMemoryNotes", "aiMemoryEnabled", "createdAt", "updatedAt"]
+    },
+    "PlannerTask": {
+      "title": "PlannerTask",
+      "description": "Daily planner task or scheduled study/gym block.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "notes": { "type": "string" },
+        "category": { "type": "string", "enum": ["DAILY", "STUDY", "GYM", "PERSONAL"] },
+        "dateKey": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "aiSuggested": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "dateKey", "completed", "aiSuggested", "createdAt", "updatedAt"]
+    },
+    "HabitItem": {
+      "title": "HabitItem",
+      "description": "User habit with streak history and non-shaming grace day support.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "cue": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["DAILY", "WEEKDAYS", "CUSTOM"] },
+        "currentStreak": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "completedDates": { "type": "array" },
+        "graceDaysUsed": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "frequency", "currentStreak", "bestStreak", "completedDates", "graceDaysUsed", "createdAt", "updatedAt"]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "Completed workout or exercise session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "exerciseName": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"] },
+        "repsCompleted": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "restSeconds": { "type": "integer" },
+        "notes": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "exerciseName", "difficulty", "repsCompleted", "durationSeconds", "restSeconds", "dateKey", "createdAt", "updatedAt"]
+    },
+    "WorkoutPlan": {
+      "title": "WorkoutPlan",
+      "description": "User-defined custom workout schedule.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dayOfWeek": { "type": "string" },
+        "exercises": { "type": "array" },
+        "difficulty": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"] },
+        "restSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dayOfWeek", "exercises", "difficulty", "restSeconds", "createdAt", "updatedAt"]
+    },
+    "HealthDailyLog": {
+      "title": "HealthDailyLog",
+      "description": "Daily wellness metrics distinguishing sensor steps and manual entries.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "waterMl": { "type": "integer" },
+        "sleepHours": { "type": "number" },
+        "sleepSource": { "type": "string", "enum": ["MANUAL"] },
+        "sensorSteps": { "type": "integer" },
+        "manualSteps": { "type": "integer" },
+        "wellnessNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "waterMl", "sleepHours", "sleepSource", "sensorSteps", "manualSteps", "createdAt", "updatedAt"]
+    },
+    "FoodLog": {
+      "title": "FoodLog",
+      "description": "User-confirmed AI Food Scanner nutrition estimate entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "foodName": { "type": "string" },
+        "confirmedByUser": { "type": "boolean" },
+        "portionSize": { "type": "string" },
+        "ingredients": { "type": "array" },
+        "estimatedCalories": { "type": "integer" },
+        "estimatedProteinG": { "type": "integer" },
+        "estimatedCarbsG": { "type": "integer" },
+        "estimatedFatsG": { "type": "integer" },
+        "notableNutrients": { "type": "array" },
+        "benefits": { "type": "string" },
+        "mealSuggestion": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "foodName", "confirmedByUser", "portionSize", "ingredients", "estimatedCalories", "estimatedProteinG", "estimatedCarbsG", "estimatedFatsG", "notableNutrients", "benefits", "mealSuggestion", "dateKey", "createdAt", "updatedAt"]
+    },
+    "WalkSession": {
+      "title": "WalkSession",
+      "description": "GPS walking or running activity session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["WALK", "RUN"] },
+        "distanceKm": { "type": "number" },
+        "durationSeconds": { "type": "integer" },
+        "avgSpeedKmh": { "type": "number" },
+        "maxSpeedKmh": { "type": "number" },
+        "routePoints": { "type": "array" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "distanceKm", "durationSeconds", "avgSpeedKmh", "maxSpeedKmh", "routePoints", "dateKey", "createdAt", "updatedAt"]
+    },
+    "ScannedDocument": {
+      "title": "ScannedDocument",
+      "description": "Smart Camera OCR scan or AI image recognition note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["STUDY", "HEALTH", "RECEIPT", "PERSONAL", "RECOGNITION"] },
+        "extractedText": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "extractedText", "aiSummary", "dateKey", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PlannerTask" },
+      "description": "User's daily planner tasks."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/HabitItem" },
+      "description": "User's habits and streak history."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutLog" },
+      "description": "User's completed workout logs."
+    },
+    "/users/{userId}/workout_plans/{planId}": {
+      "schema": { "$ref": "#/entities/WorkoutPlan" },
+      "description": "User's custom workout plans."
+    },
+    "/users/{userId}/health_logs/{dateKey}": {
+      "schema": { "$ref": "#/entities/HealthDailyLog" },
+      "description": "User's daily health tracking logs keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/food_logs/{foodId}": {
+      "schema": { "$ref": "#/entities/FoodLog" },
+      "description": "User's confirmed AI food scanner nutrition logs."
+    },
+    "/users/{userId}/walk_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/WalkSession" },
+      "description": "User's GPS walking and running sessions."
+    },
+    "/users/{userId}/scanned_docs/{docId}": {
+      "schema": { "$ref": "#/entities/ScannedDocument" },
+      "description": "User's smart camera OCR documents and notes."
+    }
+  }
+}
