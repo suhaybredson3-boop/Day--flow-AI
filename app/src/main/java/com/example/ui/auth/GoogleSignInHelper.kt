@@ -28,7 +28,8 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
-private const val SIGN_IN_TIMEOUT_MS = 30_000L
+private const val SIGN_IN_TIMEOUT_MS = 45_000L
+private const val AUTH_TAG = "DayFlowGoogleAuth"
 
 tailrec fun Context?.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -43,12 +44,7 @@ fun attemptAutoSignIn(
     onUnauthenticated: () -> Unit,
     scope: CoroutineScope
 ) {
-    // Keep startup deterministic. The user can start Google sign-in explicitly.
-    if (Firebase.auth.currentUser != null) {
-        onAuthSuccess()
-    } else {
-        onUnauthenticated()
-    }
+    if (Firebase.auth.currentUser != null) onAuthSuccess() else onUnauthenticated()
 }
 
 fun onGoogleSignInClicked(
@@ -60,52 +56,73 @@ fun onGoogleSignInClicked(
     onAuthCancelled: () -> Unit = {}
 ) {
     val activity = context.findActivity() ?: run {
-        onAuthError("Unable to launch Google Sign-In. Please restart the app and try again.")
+        onAuthError("App-ka dib u fur kadibna mar kale isku day.")
         return
     }
-    val clientId = try {
+    val webClientId = try {
         context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onAuthError("Google Sign-In configuration is missing. Please contact the app developer.")
+    } catch (e: Exception) {
+        Log.e(AUTH_TAG, "Missing default_web_client_id resource.", e)
+        onAuthError("Google Sign-In setup ayaa dhiman. Firebase web client ID lama helin.")
         return
     }
-
-    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(signInOption)
-        .build()
 
     scope.launch {
         try {
-            withTimeout(SIGN_IN_TIMEOUT_MS) {
-                val credential = credentialManager.getCredential(activity, request).credential
+            val idToken = withTimeout(SIGN_IN_TIMEOUT_MS) {
+                val accountOption = GetGoogleIdOption.Builder()
+                    .setServerClientId(webClientId)
+                    .setFilterByAuthorizedAccounts(false)
+                    .setAutoSelectEnabled(false)
+                    .build()
+                val accountRequest = GetCredentialRequest.Builder()
+                    .addCredentialOption(accountOption)
+                    .build()
+
+                val credential = try {
+                    credentialManager.getCredential(activity, accountRequest).credential
+                } catch (e: NoCredentialException) {
+                    Log.i(AUTH_TAG, "No saved Google credential; launching sign-in fallback.")
+                    val signInOption = GetSignInWithGoogleOption.Builder(
+                        serverClientId = webClientId
+                    ).build()
+                    val signInRequest = GetCredentialRequest.Builder()
+                        .addCredentialOption(signInOption)
+                        .build()
+                    credentialManager.getCredential(activity, signInRequest).credential
+                }
+
                 if (credential !is CustomCredential ||
                     credential.type != TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
                 ) {
-                    throw IllegalStateException("Google did not return a valid sign-in credential.")
+                    throw IllegalStateException("Google did not return a valid ID token credential.")
                 }
-
-                val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                Firebase.auth.signInWithCredential(
-                    GoogleAuthProvider.getCredential(token, null)
-                ).await()
+                GoogleIdTokenCredential.createFrom(credential.data).idToken
             }
+
+            Firebase.auth.signInWithCredential(
+                GoogleAuthProvider.getCredential(idToken, null)
+            ).await()
             onAuthSuccess()
         } catch (e: GetCredentialCancellationException) {
-            Log.i("Auth", "Google Sign-In was cancelled by the user.")
+            Log.i(AUTH_TAG, "User cancelled Google sign-in.")
             onAuthCancelled()
         } catch (e: TimeoutCancellationException) {
-            Log.e("Auth", "Google Sign-In timed out.", e)
-            onAuthError("Google login timed out. Check your internet connection and try again.")
+            Log.e(AUTH_TAG, "Google sign-in timed out.", e)
+            onAuthError("Google login waqtigiisu dhammaaday. Hubi internet-ka kadibna isku day.")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e("Auth", "Google Sign-In failed.", e)
+            Log.e(AUTH_TAG, "Google sign-in failed.", e)
             val message = when (e) {
-                is NoCredentialException -> "No Google account was available. Add a Google account to this phone and try again."
-                is GetCredentialException -> "Google Sign-In could not start. Update Google Play services and try again."
-                else -> e.localizedMessage?.takeIf { it.isNotBlank() }
-                    ?: "Google login failed. Please try again."
+                is NoCredentialException ->
+                    "Google account lama helin. Hubi in telefoonka Google account ku jiro."
+                is GetCredentialException ->
+                    "Google Sign-In ma furmin. Cusboonaysii Google Play services kadib isku day."
+                else -> {
+                    val detail = e.localizedMessage?.takeIf { it.isNotBlank() }
+                    "Google login wuu fashilmay\${detail?.let { ": $it" } ?: ". Hubi Firebase Google provider iyo SHA-1."}"
+                }
             }
             onAuthError(message)
         }
@@ -122,7 +139,7 @@ fun signOutUser(
             try {
                 credentialManager.clearCredentialState(ClearCredentialStateRequest())
             } catch (e: Exception) {
-                Log.w("Auth", "Failed to clear credential state: ${e.message}")
+                Log.w(AUTH_TAG, "Failed to clear credential state: \${e.message}")
             } finally {
                 Firebase.auth.signOut()
                 onSignOutComplete()
