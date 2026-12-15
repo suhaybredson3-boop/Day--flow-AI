@@ -66,7 +66,7 @@ val DayFlowShapes = Shapes(
 
 @Composable
 fun DayFlowTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DayFlowDarkColorScheme else DayFlowLightColorScheme
